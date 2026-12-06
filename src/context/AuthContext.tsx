@@ -1,10 +1,17 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import {
+  isGoogleOAuthConfigured as checkGoogleOAuthConfigured,
+  signInWithGoogle,
+  revokeGoogleSession,
+} from '../utils/googleAuth';
 
 export interface User {
   id: string;
   name: string;
   email: string;
   createdAt: string;
+  avatarUrl?: string;
+  provider?: 'local' | 'google';
 }
 
 export interface UnlockHistoryItem {
@@ -19,10 +26,12 @@ interface AuthContextType {
   history: UnlockHistoryItem[];
   isAuthModalOpen: boolean;
   authModalMode: 'login' | 'signup';
+  isGoogleOAuthConfigured: boolean;
   openAuthModal: (mode?: 'login' | 'signup') => void;
   closeAuthModal: () => void;
   login: (email: string, password: string) => { success: boolean; message?: string };
   signup: (name: string, email: string, password: string) => { success: boolean; message?: string };
+  loginWithGoogle: () => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
   recordUnlockedFile: (fileName: string, fileSize: number) => void;
   clearHistory: () => void;
@@ -49,6 +58,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [history, setHistory] = useState<UnlockHistoryItem[]>([]);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
+  const googleTokenRef = useRef<string | null>(null);
+  const isGoogleOAuthConfigured = checkGoogleOAuthConfigured();
 
   // Initialize stored users DB if empty
   const getStoredUsers = (): Record<string, { user: User; passwordHash: string }> => {
@@ -166,7 +177,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true };
   };
 
+  const loginWithGoogle = async (): Promise<{ success: boolean; message?: string }> => {
+    try {
+      const googleProfile = await signInWithGoogle();
+      googleTokenRef.current = googleProfile.accessToken;
+
+      const usersDB = getStoredUsers();
+      const existingEntry = usersDB[googleProfile.email];
+      const oauthUser: User = {
+        id: existingEntry?.user.id ?? `google_${googleProfile.id}`,
+        name: googleProfile.name,
+        email: googleProfile.email,
+        createdAt: existingEntry?.user.createdAt ?? new Date().toISOString(),
+        avatarUrl: googleProfile.avatarUrl,
+        provider: 'google',
+      };
+
+      usersDB[googleProfile.email] = {
+        user: oauthUser,
+        passwordHash: existingEntry?.passwordHash ?? '',
+      };
+
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(usersDB));
+      setUser(oauthUser);
+      localStorage.setItem(STORAGE_CURRENT_USER_KEY, JSON.stringify(oauthUser));
+      loadUserHistory(oauthUser.id);
+      closeAuthModal();
+      return { success: true };
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Google sign-in failed. Please try again.';
+      return { success: false, message };
+    }
+  };
+
   const logout = () => {
+    revokeGoogleSession(googleTokenRef.current);
+    googleTokenRef.current = null;
     setUser(null);
     setHistory([]);
     localStorage.removeItem(STORAGE_CURRENT_USER_KEY);
@@ -198,10 +245,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         history,
         isAuthModalOpen,
         authModalMode,
+        isGoogleOAuthConfigured,
         openAuthModal,
         closeAuthModal,
         login,
         signup,
+        loginWithGoogle,
         logout,
         recordUnlockedFile,
         clearHistory

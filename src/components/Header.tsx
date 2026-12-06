@@ -3,6 +3,7 @@ import { FileKey, LogIn, UserPlus, LogOut, History, KeyRound } from 'lucide-reac
 import { useAuth } from '../context/AuthContext';
 import { UserHistoryModal } from './UserHistoryModal';
 import { PasswordToolModal } from './PasswordToolModal';
+import { UserAvatar } from './UserAvatar';
 
 export const Header: React.FC = () => {
   const { user, history, openAuthModal, logout } = useAuth();
@@ -36,9 +37,7 @@ export const Header: React.FC = () => {
               id="btn-open-user-history-avatar"
               title="View account profile & history"
             >
-              <div className="avatar-circle">
-                {user.name.charAt(0).toUpperCase()}
-              </div>
+              <UserAvatar name={user.name} avatarUrl={user.avatarUrl} className="avatar-circle" />
               <span className="user-display-name">{user.name}</span>
             </button>
 

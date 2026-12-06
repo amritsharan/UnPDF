@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { FileKey, Lock, Mail, User as UserIcon, Eye, EyeOff, Sparkles, CheckCircle2, ShieldCheck, Cpu, Zap, History } from 'lucide-react';
 
 export const AuthGuard: React.FC = () => {
@@ -126,6 +127,17 @@ export const AuthGuard: React.FC = () => {
                 <span>{error}</span>
               </div>
             )}
+
+            <GoogleSignInButton
+              id="guard-btn-google-oauth"
+              onStart={() => setError(null)}
+              onError={(msg) => setError(msg)}
+              disabled={isSubmitting}
+            />
+
+            <div className="oauth-divider">
+              <span>or continue with email</span>
+            </div>
 
             <form onSubmit={handleSubmit} className="auth-form" id="guard-main-form">
               {mode === 'signup' && (

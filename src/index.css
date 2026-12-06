@@ -770,6 +770,15 @@ h1, h2, h3, h4 {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .user-display-name {
@@ -1143,6 +1152,7 @@ h1, h2, h3, h4 {
   justify-content: center;
   box-shadow: var(--shadow-glow);
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .user-profile-details {
@@ -1947,6 +1957,69 @@ h1, h2, h3, h4 {
 
 .copy-btn:hover {
   color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Google OAuth Button & Divider
+   ========================================================================== */
+.google-oauth-btn {
+  width: 100%;
+  background: #ffffff;
+  color: #1f2937;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 0.72rem 1rem;
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.google-oauth-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.12);
+}
+
+.google-oauth-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.google-oauth-icon {
+  flex-shrink: 0;
+}
+
+.spinner-dark {
+  border-color: rgba(31, 41, 55, 0.2);
+  border-top-color: #1f2937;
+}
+
+.oauth-divider {
+  display: flex;
+  align-items: center;
+  margin: 1.1rem 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.oauth-divider::before,
+.oauth-divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.oauth-divider span {
+  padding: 0 0.75rem;
 }
 
 

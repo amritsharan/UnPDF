@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
+import { UserAvatar } from './UserAvatar';
 import { X, History, FileText, Trash2, Shield, Calendar, User as UserIcon, Download } from 'lucide-react';
 
 interface UserHistoryModalProps {
@@ -91,15 +92,15 @@ export const UserHistoryModal: React.FC<UserHistoryModalProps> = ({ isOpen, onCl
 
         {/* User Card Header */}
         <div className="history-modal-header">
-          <div className="user-profile-avatar">
-            {user.name.charAt(0).toUpperCase()}
-          </div>
+          <UserAvatar name={user.name} avatarUrl={user.avatarUrl} className="user-profile-avatar" />
           <div className="user-profile-details">
             <h3 className="user-profile-name" id="user-profile-display-name">{user.name}</h3>
             <p className="user-profile-email" id="user-profile-display-email">{user.email}</p>
             <div className="user-profile-meta">
               <span><Calendar size={13} /> Joined {formatDate(user.createdAt).split(',')[0]}</span>
-              <span className="user-badge-tag"><Shield size={12} /> Account Active</span>
+              <span className="user-badge-tag">
+                <Shield size={12} /> {user.provider === 'google' ? 'Google OAuth' : 'Account Active'}
+              </span>
             </div>
           </div>
         </div>
